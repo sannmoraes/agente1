@@ -1,63 +1,61 @@
-# Agentes de IA para Suporte a ERP (MS Pantanal)
+# AI Agents for ERP Support (MS Pantanal)
 
-Dois agentes de IA construídos com [Claude Code](https://claude.ai/code) para apoiar a equipe de
-suporte técnico de um ERP (MS Pantanal / Menthor Comercial): um foca em **diagnóstico de erros**,
-o outro em **consulta rápida** de manuais, dados e configurações do sistema. Ambos são ferramentas
-internas para o analista humano — nenhum dos dois fala diretamente com o cliente final.
+Two AI agents built with [Claude Code](https://claude.ai/code) to support the technical support
+team of an ERP system (MS Pantanal / Menthor Comercial): one focuses on **error diagnosis**, the
+other on **fast lookup** of manuals, data, and system configuration. Both are internal tools for
+the human support analyst — neither one talks directly to the end customer.
 
-## Por que este projeto existe
+## Why this project exists
 
-Suporte técnico de ERP costuma perder tempo em duas frentes: analistas que pulam etapas de
-investigação e chegam a conclusões erradas, e tempo gasto procurando manualmente "onde configura
-isso" ou "o que esse campo faz" em sistemas com centenas de telas. Os dois agentes deste
-repositório atacam cada uma dessas frentes separadamente, em vez de tentar um único agente
-genérico fazendo as duas coisas mal feitas.
+ERP technical support tends to lose time in two different ways: analysts who skip investigation
+steps and jump to wrong conclusions, and time spent manually hunting for "where do I configure
+this" or "what does this field do" in a system with hundreds of screens. The two agents in this
+repository tackle each of those problems separately, instead of trying to make one generic agent
+do both jobs poorly.
 
-## Arquitetura
+## Architecture
 
-Nenhum dos dois agentes tem backend, banco de dados ou API próprios. A stack é deliberadamente
-mínima:
+Neither agent has its own backend, database, or API. The stack is deliberately minimal:
 
-- **Claude Code** como runtime do agente — o comportamento inteiro é definido em prompt
-  (`CLAUDE.md`), não em código.
-- **Google Drive** (via conector MCP) como única fonte de dados/conhecimento — PDFs de manuais,
-  screenshots de telas do sistema e de consultas em banco, todos classificados automaticamente
-  por categoria quando chegam.
+- **Claude Code** as the agent runtime — the entire behavior is defined in a prompt
+  (`CLAUDE.md`), not in code.
+- **Google Drive** (via an MCP connector) as the single source of data/knowledge — manual PDFs,
+  screenshots of system screens, and database query screenshots, all auto-classified by category
+  as they come in.
 
-Essa escolha é intencional: o valor do projeto está na qualidade do raciocínio e da política de
-resposta do agente, não em infraestrutura. Ver `implementation_plan.md` de cada agente para o
-racional completo de escopo (o que foi feito de propósito vs. o que ficou fora da v1).
+That choice is deliberate: the value of this project is in the quality of the agent's reasoning
+and response policy, not in infrastructure. See each agent's `implementation_plan.md` for the
+full scoping rationale (what was done on purpose vs. what was deliberately left out of v1).
 
-## Os dois agentes
+## The two agents
 
-### [`suporte/`](suporte/) — Diagnóstico de erros
-Ajuda o analista a diagnosticar chamados de erro seguindo uma metodologia estruturada:
-- **Pirâmide do Diagnóstico**: investiga da base ao topo (Operação do Usuário → Cadastro →
-  Configuração do ERP → Banco de Dados → Desenvolvimento) em vez de assumir que é "bug do
-  sistema".
-- **Checklist obrigatório** antes de qualquer hipótese (empresa, usuário, módulo, mensagem de
-  erro exata, escopo do problema, mudanças recentes, urgência).
-- Nunca aplica a solução sozinho — só orienta o analista, que decide e executa.
-- Critério de escalonamento para desenvolvimento exige evidência (erro reproduzido, prints,
-  configuração e banco já descartados) — nunca escala "no escuro".
+### [`support/`](support/) — Error diagnosis
+Helps the analyst diagnose error tickets following a structured methodology:
+- **Diagnostic Pyramid**: investigates bottom-up (User Operation → Registration/Master Data →
+  ERP Configuration → Database → Development) instead of assuming it's a "system bug".
+- **Mandatory checklist** before any hypothesis (company, user, module, exact error message,
+  scope of the problem, recent changes, urgency).
+- Never applies the fix itself — only guides the analyst, who decides and executes.
+- Escalation to development requires evidence (error reproduced, screenshots, configuration and
+  database already ruled out) — never escalates blind.
 
-### [`consultas/`](consultas/) — Consulta rápida
-Responde dúvidas de uso, dados e configuração do sistema citando sempre a fonte (documento ou
-print específico), sem inventar resposta quando não encontra a informação. Explicitamente **não**
-diagnostica erro — se o analista trouxer um problema em vez de uma dúvida, redireciona para o
-fluxo do agente de suporte.
+### [`lookup/`](lookup/) — Fast lookup
+Answers usage, data, and system configuration questions, always citing the source (specific
+document or screenshot), and never making up an answer when it can't find the information.
+Explicitly does **not** diagnose errors — if the analyst brings a problem instead of a question,
+it redirects to the support agent's workflow.
 
-## Como rodar
+## How to run
 
-Cada agente é independente e roda em sua própria pasta:
+Each agent is independent and runs from its own folder:
 
 ```
-cd suporte    && claude   # agente de diagnóstico
-cd consultas  && claude   # agente de consulta
+cd support && claude   # diagnostic agent
+cd lookup  && claude   # lookup agent
 ```
 
-Requer o conector MCP do Google Drive configurado, apontando para a pasta de dados compartilhada
-entre os dois agentes (ver seção 5/10 do `CLAUDE.md` de cada um).
+Requires the Google Drive MCP connector configured, pointing at the data folder shared between
+the two agents (see section 5/10 of each agent's `CLAUDE.md`).
 
-## Mantido por
+## Maintained by
 Sandro
